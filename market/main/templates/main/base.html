@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Интернет-магазин{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Базовый стиль -->
+    <style>
+        /* Общий стиль */
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+            background: #f7f8fc;
+            color: #0f172a;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Шапка */
+        header {
+            background: #ffffff;
+            padding: 14px 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0ea5a4;
+        }
+
+        .nav-links a {
+            margin-left: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #0ea5a4;
+        }
+
+        /* Контент */
+        .content {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+
+        /* Футер */
+        footer {
+            margin-top: 40px;
+            background: #ffffff;
+            padding: 16px 24px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 14px;
+            color: #475569;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <div class="logo">Krotovari</div>
+
+        <div class="nav-links">
+            <a href="/admin/add-product">Добавить</a>
+            <a href="/admin/products/">Товары</a>
+            <a href="/admin/">Админ</a>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<footer>
+    <div class="footer-inner">
+        © {{ now|default:"2025" }} MyShop — Интернет-магазин на Django
+    </div>
+</footer>
+
+</body>
+</html>

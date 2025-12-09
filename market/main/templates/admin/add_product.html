@@ -1,0 +1,128 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+/* Небольшие стили для карточки формы */
+.add-product-card {
+  max-width: 800px;
+  margin: 24px auto;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfbff 100%);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  padding: 28px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+.add-product-card h1 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: #0f172a;
+}
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.form-row .col {
+  flex: 1;
+  min-width: 0;
+}
+.form-row label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #0b1220;
+}
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row input[type="url"],
+.form-row textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e6e9ef;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.form-actions {
+  display:flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-save {
+  background: #0ea5a4;
+  color: white;
+}
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #e6e9ef;
+}
+.notice {
+  padding:10px;
+  border-radius:8px;
+  background:#f1f6ff;
+  color:#0b1220;
+  margin-bottom:12px;
+  border:1px solid #e1e8ff;
+}
+</style>
+
+<div class="add-product-card">
+  <h1>{{ title }}</h1>
+
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="notice">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="col">
+        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="error">{{ form.name.errors }}</div>{% endif %}
+      </div>
+      <div class="col">
+        <label for="{{ form.price.id_for_label }}">{{ form.price.label }}</label>
+        {{ form.price }}
+        {% if form.price.errors %}<div class="error">{{ form.price.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="col">
+        <label for="{{ form.stock.id_for_label }}">{{ form.stock.label }}</label>
+        {{ form.stock }}
+        {% if form.stock.errors %}<div class="error">{{ form.stock.errors }}</div>{% endif %}
+      </div>
+      <div class="col">
+        <label for="{{ form.image_url.id_for_label }}">{{ form.image_url.label }}</label>
+        {{ form.image_url }}
+        {% if form.image_url.errors %}<div class="error">{{ form.image_url.errors }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+      {{ form.description }}
+      {% if form.description.errors %}<div class="error">{{ form.description.errors }}</div>{% endif %}
+    </div>
+
+    <div class="form-actions">
+      <a href="{% url 'admin:index' %}" class="btn btn-cancel">Вернуться в админку</a>
+      <button type="submit" class="btn btn-save">Добавить товар</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

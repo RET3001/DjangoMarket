@@ -1,0 +1,64 @@
+{% extends 'main/main.html' %}
+{% block content %}
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+header, nav, footer {
+    flex: 0 0 auto;
+}
+/* Окно формы */
+.registration-form {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+}
+
+/* Заголовок формы */
+.form-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Поля ввода */
+.form-input {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+/* Кнопка отправки */
+.form-button {
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    background-color: #4CAF50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.form-button:hover {
+    background-color: #45a049;
+}
+</style>
+
+<form method="POST" action="/login/" class="registration-form">
+    {% csrf_token %}
+    <h2 class="form-title">Вход</h2>
+    <input type="text" name="username" placeholder="Логин" class="form-input">
+    <input type="password" name="password" placeholder="Пароль" class="form-input">
+    <button type="submit" class="form-button">Войти</button>
+</form>
+
+{% endblock %}
