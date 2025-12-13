@@ -1,10 +1,12 @@
 {% extends 'main/main.html' %}
 {% block content %}
 <style>
-    .products-grid {
+    .products-grid,
+    .orders-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
         gap: 20px;
+        padding: 10px;
     }
 
     .card {
@@ -29,42 +31,207 @@
         color: gray;
         font-size: 14px;
     }
+    .rating {
+    direction: rtl; /* чтобы звезды заполнялись слева направо */
+    unicode-bidi: bidi-override;
+    }
+    .rating input {
+        display: none;
+    }
+    .rating label {
+        font-size: 30px;
+        color: #ccc;
+        cursor: pointer;
+    }
+    .rating input:checked ~ label {
+        color: gold;
+    }
+    .rating label:hover,
+    .rating label:hover ~ label {
+        color: gold;
+    }
+
+    .buy-button {
+    display: inline-block;
+    width: 100%;
+    padding: 14px 28px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #4e73ff, #1a48e3);
+    color: white;
+    box-shadow: 0 6px 14px rgba(30, 60, 180, 0.35);
+    transition: all 0.25s ease;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    }
+
+    .buy-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(30, 60, 180, 0.45);
+        background: linear-gradient(135deg, #5c7eff, #2a54ee);
+    }
+
+    .buy-button:active {
+        transform: translateY(0px);
+        box-shadow: 0 4px 10px rgba(30, 60, 180, 0.30);
+        background: linear-gradient(135deg, #3d5ed6, #173ec2);
+    }
+
+    .buy-button:disabled {
+        background: #a5a5a5;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .button-delete {
+    display: inline-block;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff4e4e, #d81e1e);
+    color: white;
+    box-shadow: 0 5px 12px rgba(200, 20, 20, 0.35);
+    transition: all 0.25s ease;
+    letter-spacing: 0.3px;
+    }
+
+    .button-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(200, 20, 20, 0.45);
+        background: linear-gradient(135deg, #ff6363, #e02222);
+    }
+
+    .button-delete:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 10px rgba(200, 20, 20, 0.30);
+        background: linear-gradient(135deg, #d63838, #b31818);
+    }
+
+    .button-delete:disabled {
+        background: #a8a8a8;
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    .button-rate {
+    display: inline-block;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+
+    background: linear-gradient(135deg, #f5b301, #f39c12);
+    color: #1f1f1f;
+
+    box-shadow: 0 5px 12px rgba(243, 156, 18, 0.35);
+    transition: all 0.22s ease;
+
+    letter-spacing: 0.3px;
+    }
+
+    .button-rate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(243, 156, 18, 0.45);
+        background: linear-gradient(135deg, #ffbf1f, #f5a623);
+    }
+
+    .button-rate:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 10px rgba(243, 156, 18, 0.30);
+        background: linear-gradient(135deg, #e6a700, #d68910);
+    }
+
+    .button-rate:disabled {
+        background: #cfcfcf;
+        color: #777;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
 </style>
 
 <h1>Корзина</h1>
-<form method="post" action="/pay/">
-    {% csrf_token %}
-    <button type="submit">Оплатить товары</button>
-</form>
-
-</form>
-<div class="products-grid">
+<div class="cart-section">
     {% if products %}
-        {% for product in products %}
-            <div class="card">
+        <form method="post" action="/pay/">
+            {% csrf_token %}
+            <button type="submit" class="buy-button">Оплатить товары</button>
+        </form>
+        <div class="products-grid">
+                {% for product in products %}
+                    <div class="card">
 
-                <img src="{{ product.5 }}" alt="{{ product.1 }}">
+                        <img src="{{ product.5 }}" alt="{{ product.1 }}">
 
-                <h3>Количество в корзине: {{ product.1 }}</h3>
+                        <h3>{{ product.1 }}</h3>
 
-                <p>{{ product.2 }}</p>
+                        <p>{{ product.2 }}</p>
 
-                <p class="price">{{ product.3 }} ₽</p>
+                        <form method="POST" action="/delete_from_cart/">
+                            {% csrf_token %}
+                            <input type="hidden" name="id" value="{{ product.0 }}">
+                            <button type="submit" class="button-delete">Удалить из корзины</button>
+                        </form>
 
-                <p class="stock">В наличии: {{ product.4 }}</p>
-
-                <form method="POST" action="/delete_from_cart/">
-                    {% csrf_token %}
-                    <input type="hidden" name="id" value="{{ product.0 }}">
-                    <button type="submit">Удалить из корзины</button>
-                </form>
-
-            </div>
-        {% endfor %}
+                    </div>
+                {% endfor %}
+        </div>
     {% else %}
         <p> Товаров нет </p>
     {% endif %}
-
-
 </div>
+
+<div class="purchased-section">
+    <h2>Купленные товары</h2>
+        <div class="orders-grid">
+            {% if orders %}
+                {% for order in orders %}
+                    <div class="card">
+
+                        <img src="{{ order.5 }}" alt="{{ order.1 }}">
+
+                        <p>{{ order.2 }}</p>
+
+                        <p class="price">{{ order.3 }} ₽</p>
+
+                        <p class="stock">В наличии: {{ order.4 }}</p>
+                        {% if order.7 == False %}
+                            <form method="POST" action="/rate_product/">
+                                {% csrf_token %}
+                                <div class="rating">
+                                    <input type="radio" id="star5-{{ order.0 }}" name="rating-{{ order.0 }}" value="5">
+                                    <label for="star5-{{ order.0 }}">★</label>
+
+                                    <input type="radio" id="star4-{{ order.0 }}" name="rating-{{ order.0 }}" value="4">
+                                    <label for="star4-{{ order.0 }}">★</label>
+
+                                    <input type="radio" id="star3-{{ order.0 }}" name="rating-{{ order.0 }}" value="3">
+                                    <label for="star3-{{ order.0 }}">★</label>
+
+                                    <input type="radio" id="star2-{{ order.0 }}" name="rating-{{ order.0 }}" value="2">
+                                    <label for="star2-{{ order.0 }}">★</label>
+
+                                    <input type="radio" id="star1-{{ order.0 }}" name="rating-{{ order.0 }}" value="1">
+                                    <label for="star1-{{ order.0 }}">★</label>
+                                </div>
+                                <input type="hidden" name="product_id"  value="{{ order.0 }}">
+                                <button type="submit" class="button-rate">Оценить</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p> Купленных товаров нет </p>
+            {% endif %}
+        </div>
+</div>
+
 {% endblock %}

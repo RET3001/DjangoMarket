@@ -74,5 +74,16 @@ class Migration(migrations.Migration):
             );
             """,
             reverse_sql="DROP TABLE IF EXISTS order_items;"
+        ),
+        migrations.RunSQL(
+            sql="""
+                CREATE TABLE IF NOT EXISTS reviews (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) on DELETE CASCADE,
+                product_id INTEGER NOT NULL REFERENCES shop_product(id) on DELETE CASCADE,
+                rating INTEGER NOT NULL
+            );  
+            """,
+            reverse_sql="DROP TABLE IF EXISTS reviews;"
         )
     ]

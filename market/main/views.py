@@ -56,6 +56,7 @@ def user_logout(request):
     return redirect("/")
 
 def cart_content(request, user_id):
+
     with connection.cursor() as cursor:
         cursor.execute(
             """
@@ -67,9 +68,22 @@ def cart_content(request, user_id):
             [user_id]
         )
         products = cursor.fetchall()
-        print(products)
+
+        cursor.execute(
+            """
+            SELECT DISTINCT ON (p.id) p.*, oi.is_rated
+            FROM orders o
+            JOIN order_items oi ON o.id = oi.order_id 
+            JOIN shop_product p ON p.id = oi.product_id
+            WHERE o.user_id = %s
+            """,
+            [user_id]
+        )
+        orders = cursor.fetchall()
+        print(orders)
     context = {
         'products': products,
+        'orders': orders
     }
     return render(request, 'main/cart.html', context)
 
@@ -87,7 +101,8 @@ def cart(request):
             row = cursor.fetchone()
 
             if not row or row[0] <= 0:
-                return redirect('cart')
+                response = cart_content(request, user_id)
+                return response
 
             stock = row[0]
             cursor.execute(
@@ -144,11 +159,14 @@ def main(requset):
         else:
             cursor.execute(
                 """
-                SELECT *
-                FROM shop_product
+                SELECT p.*, ROUND(AVG(r.rating), 2)
+                FROM shop_product p
+                LEFT JOIN reviews r ON r.product_id = p.id
+                GROUP BY p.id;
                 """
             )
         products = cursor.fetchall()
+        print(products)
     context = {
         'products': products,
         'query': query,
@@ -227,11 +245,35 @@ def pay(request):
                 [user_id]
             )
 
-        return HttpResponse({"success": "Заказ оформлен, склад обновлён"})
+        response = cart_content(request, user_id)
+        return response
     except:
         return HttpResponse({"unsuccess": "Товаров в корзине нет"})
 
-
+def rate_product(request):
+    user_id = request.session.get('user_id')
+    product_id = request.POST.get('product_id')
+    key = 'rating-' + str(product_id)
+    rating = request.POST.get(key)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            INSERT INTO reviews (product_id, user_id, rating)
+            VALUES (%s, %s, %s)
+            """,
+            [product_id, user_id, rating]
+        )
+        cursor.execute(
+            """
+            UPDATE order_items oi
+            SET is_rated = TRUE
+            FROM orders o
+            WHERE oi.order_id = o.id AND o.user_id = %s AND oi.product_id = %s;
+            """,
+            [user_id, product_id]
+        )
+    response = cart_content(request, user_id)
+    return response
 
 
 

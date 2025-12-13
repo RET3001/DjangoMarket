@@ -168,6 +168,43 @@
         transform: translateY(0);
         box-shadow: none;
     }
+    .rating {
+        color: gold;
+    }
+
+    .button-cart {
+    display: inline-block;
+    padding: 12px 26px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #34c759, #28a745);
+    color: white;
+    box-shadow: 0 6px 14px rgba(40, 167, 69, 0.35);
+    transition: all 0.25s ease;
+    letter-spacing: 0.3px;
+    }
+
+    .button-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(40, 167, 69, 0.45);
+        background: linear-gradient(135deg, #3edb67, #2fb44f);
+    }
+
+    .button-cart:active {
+        transform: translateY(0px);
+        box-shadow: 0 4px 10px rgba(40, 167, 69, 0.30);
+        background: linear-gradient(135deg, #2ba147, #20833a);
+    }
+
+    .button-cart:disabled {
+        background: #a5a5a5;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
     </style>
 
     <form method="get" class="search-form">
@@ -177,7 +214,7 @@
                 name="q"
                 class="search-input"
                 placeholder="Поиск товаров, брендов..."
-                value="{{ query }}"
+                value="{{ query|default:'' }}"
             >
             <button type="submit" class="search-btn">
                 🔍
@@ -203,10 +240,12 @@
 
                     <p class="stock">В наличии: {{ product.4 }}</p>
 
+                    <p class="rating">{{ product.7 }}★</p>
+
                     <form method="POST" action="/cart/">
                         {% csrf_token %}
                         <input type="hidden" name="id" value="{{ product.0 }}">
-                        <button type="submit">В корзину</button>
+                        <button type="submit" class="button-cart">В корзину</button>
                     </form>
 
                 </div>

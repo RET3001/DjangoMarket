@@ -10,5 +10,6 @@ urlpatterns = [
     path('logout/', views.user_logout),
     path('cart/', views.cart),
     path('delete_from_cart/', views.delete_from_cart),
-    path('pay/', views.pay)
+    path('pay/', views.pay),
+    path('rate_product/', views.rate_product),
 ]
